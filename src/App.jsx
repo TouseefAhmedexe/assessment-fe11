@@ -1,9 +1,10 @@
 import './App.css'
+import Dashboard from './Dashboard.jsx'
 
 function App() {
   return (
     <div className="app">
-      <h1>Employee Dashboard</h1>
+      <Dashboard />
     </div>
   )
 }
