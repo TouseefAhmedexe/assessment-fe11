@@ -5,6 +5,8 @@ function Dashboard() {
   const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [search, setSearch] = useState('')
+  const [cityFilter, setCityFilter] = useState('')
 
   useEffect(() => {
     setLoading(true)
@@ -27,6 +29,15 @@ function Dashboard() {
       })
   }, [])
 
+  const cities = employees.map((emp) => emp.address.city)
+  const uniqueCities = [...new Set(cities)].sort()
+
+  const filteredEmployees = employees.filter((emp) => {
+    const matchesSearch = emp.name.toLowerCase().includes(search.toLowerCase())
+    const matchesCity = cityFilter === '' || emp.address.city === cityFilter
+    return matchesSearch && matchesCity
+  })
+
   function renderTableBody() {
     if (loading) {
       return (
@@ -44,15 +55,15 @@ function Dashboard() {
       )
     }
 
-    if (employees.length === 0) {
+    if (filteredEmployees.length === 0) {
       return (
         <tr>
-          <td colSpan="6" className="empty-row">No employees found.</td>
+          <td colSpan="6" className="empty-row">No employees match your search.</td>
         </tr>
       )
     }
 
-    return employees.map((emp) => (
+    return filteredEmployees.map((emp) => (
       <tr key={emp.id}>
         <td>{emp.id}</td>
         <td>{emp.name}</td>
@@ -81,7 +92,7 @@ function Dashboard() {
         </div>
         <div className="stat-card">
           <span className="stat-label">Showing</span>
-          <span className="stat-value">{employees.length}</span>
+          <span className="stat-value">{filteredEmployees.length}</span>
         </div>
         <div className="stat-card">
           <span className="stat-label">Last Refreshed</span>
@@ -94,9 +105,18 @@ function Dashboard() {
           type="text"
           className="search-input"
           placeholder="Search by name..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
         />
-        <select className="filter-select">
+        <select
+          className="filter-select"
+          value={cityFilter}
+          onChange={(e) => setCityFilter(e.target.value)}
+        >
           <option value="">All Cities</option>
+          {uniqueCities.map((city) => (
+            <option key={city} value={city}>{city}</option>
+          ))}
         </select>
       </div>
 
