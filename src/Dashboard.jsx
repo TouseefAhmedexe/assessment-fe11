@@ -7,6 +7,24 @@ function Dashboard() {
   const [error, setError] = useState(null)
   const [search, setSearch] = useState('')
   const [cityFilter, setCityFilter] = useState('')
+  const [clock, setClock] = useState('')
+
+  useEffect(() => {
+    function tick() {
+      const now = new Date()
+      const hours = String(now.getHours()).padStart(2, '0')
+      const minutes = String(now.getMinutes()).padStart(2, '0')
+      const seconds = String(now.getSeconds()).padStart(2, '0')
+      setClock(`${hours}:${minutes}:${seconds}`)
+    }
+
+    tick()
+    const timerId = setInterval(tick, 1000)
+
+    return () => {
+      clearInterval(timerId)
+    }
+  }, [])
 
   useEffect(() => {
     setLoading(true)
@@ -80,7 +98,7 @@ function Dashboard() {
       <header className="dashboard-header">
         <h1>Employee Dashboard</h1>
         <div className="header-right">
-          <span className="clock">--:--:--</span>
+          <span className="clock">{clock}</span>
           <button className="refresh-btn">Refresh</button>
         </div>
       </header>
