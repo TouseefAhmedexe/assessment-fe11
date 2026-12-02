@@ -8,6 +8,8 @@ function Dashboard() {
   const [search, setSearch] = useState('')
   const [cityFilter, setCityFilter] = useState('')
   const [clock, setClock] = useState('')
+  const [lastRefreshed, setLastRefreshed] = useState(null)
+  const [fetchCount, setFetchCount] = useState(0)
 
   useEffect(() => {
     function tick() {
@@ -40,12 +42,39 @@ function Dashboard() {
       .then((data) => {
         setEmployees(data)
         setLoading(false)
+        setLastRefreshed(new Date())
       })
       .catch((err) => {
         setError(err.message)
         setLoading(false)
       })
+  }, [fetchCount])
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'r' || e.key === 'R') {
+        setFetchCount((prev) => prev + 1)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
   }, [])
+
+  function handleRefresh() {
+    setFetchCount((prev) => prev + 1)
+  }
+
+  function formatTime(date) {
+    if (!date) return '-'
+    const hours = String(date.getHours()).padStart(2, '0')
+    const minutes = String(date.getMinutes()).padStart(2, '0')
+    const seconds = String(date.getSeconds()).padStart(2, '0')
+    return `${hours}:${minutes}:${seconds}`
+  }
 
   const cities = employees.map((emp) => emp.address.city)
   const uniqueCities = [...new Set(cities)].sort()
@@ -99,7 +128,13 @@ function Dashboard() {
         <h1>Employee Dashboard</h1>
         <div className="header-right">
           <span className="clock">{clock}</span>
-          <button className="refresh-btn">Refresh</button>
+          <button
+            className="refresh-btn"
+            onClick={handleRefresh}
+            disabled={loading}
+          >
+            {loading ? 'Loading...' : 'Refresh'}
+          </button>
         </div>
       </header>
 
@@ -114,7 +149,7 @@ function Dashboard() {
         </div>
         <div className="stat-card">
           <span className="stat-label">Last Refreshed</span>
-          <span className="stat-value">-</span>
+          <span className="stat-value">{formatTime(lastRefreshed)}</span>
         </div>
       </div>
 
