@@ -29,6 +29,8 @@ function Dashboard() {
   }, [])
 
   useEffect(() => {
+    let isMounted = true
+
     setLoading(true)
     setError(null)
 
@@ -40,14 +42,22 @@ function Dashboard() {
         return res.json()
       })
       .then((data) => {
-        setEmployees(data)
-        setLoading(false)
-        setLastRefreshed(new Date())
+        if (isMounted) {
+          setEmployees(data)
+          setLoading(false)
+          setLastRefreshed(new Date())
+        }
       })
       .catch((err) => {
-        setError(err.message)
-        setLoading(false)
+        if (isMounted) {
+          setError(err.message)
+          setLoading(false)
+        }
       })
+
+    return () => {
+      isMounted = false
+    }
   }, [fetchCount])
 
   useEffect(() => {
@@ -172,6 +182,8 @@ function Dashboard() {
           ))}
         </select>
       </div>
+
+      <p className="keyboard-hint">Press R to refresh data</p>
 
       <div className="table-wrapper">
         <table className="employee-table">
